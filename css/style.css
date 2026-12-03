@@ -278,6 +278,7 @@ header {
 #main-nav ul {
     display: flex;
     gap: 30px;
+    align-items: center;
 }
 
 .nav-link {
@@ -287,7 +288,7 @@ header {
 }
 
 .nav-link:hover,
-.nav-link[aria-current="page"] {
+.nav-link:not(.nav-btn-don)[aria-current="page"] {
     color: var(--accent-blue);
 }
 
@@ -401,6 +402,129 @@ header {
 .role-card {
     padding: 30px 20px;
     text-align: center;
+}
+
+/* --- Soutien / Don PayPal --- */
+.support {
+    background-color: var(--bg-card);
+}
+
+.asso-don-paypal {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.asso-don-paypal__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.8rem 2rem;
+    border-radius: var(--radius);
+    background-color: #ffd140;
+    color: #111827;
+    font-family: var(--font-titles);
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255, 209, 64, 0.3);
+    transition: transform var(--transition-fast), filter var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.asso-don-paypal__btn:hover {
+    filter: brightness(1.05);
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px rgba(255, 209, 64, 0.6);
+}
+
+.asso-don-paypal__btn:focus-visible {
+    outline: 3px solid var(--accent-blue);
+    outline-offset: 3px;
+}
+
+.asso-don-paypal__meta {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* --- Bouton CTA "Faire un don" dans le Header --- */
+.nav-btn-don {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 18px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-pink));
+    color: var(--bg-primary) !important;
+    font-family: var(--font-titles);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 999px;
+    margin-left: 20px;
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.25);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+}
+
+.nav-btn-don[aria-current="page"] {
+    color: var(--bg-primary) !important;
+    box-shadow: 0 0 18px rgba(255, 32, 149, 0.45);
+}
+
+.nav-btn-don:hover,
+.nav-btn-don:focus-visible,
+.nav-btn-don[aria-current="page"]:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 0 25px rgba(255, 32, 149, 0.7);
+    color: var(--bg-primary) !important;
+}
+
+@media (max-width: 768px) {
+    .nav-btn-don {
+        margin-left: 0;
+        width: 100%;
+        text-align: center;
+        padding: 12px 24px;
+    }
+}
+
+/* --- Bouton secondaire "Faire un don" dans le Hero --- */
+.btn-outline-don {
+    display: inline-block;
+    padding: 12px 30px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    font-family: var(--font-titles);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-white);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-outline-don:hover,
+.btn-outline-don:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-3px);
+    box-shadow: none;
+    color: var(--text-white);
 }
 
 .icon-lg {
