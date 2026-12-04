@@ -964,3 +964,36 @@ footer {
         padding: 64px 0;
     }
 }
+
+/* --- Page d'article --- */
+.article-single {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.article-single:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.article-hero-img {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+}
+
+.article-banner {
+    border-radius: 0;
+    font-family: var(--font-titles);
+    font-weight: 700;
+}
+
+.article-prose h2,
+.article-prose h3 {
+    margin-top: 12px;
+}
+
+.article-prose p {
+    color: var(--text-gray);
+}

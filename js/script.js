@@ -1,6 +1,6 @@
 /**
  * Interactions pour Les Show_Clirien
- * Menu burger mobile, animations au scroll, formulaire Tally.
+ * Menu burger mobile, animations au scroll, formulaire Tally, articles du journal.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initBurgerMenu();
     initRevealOnScroll(prefersReducedMotion.matches);
     initInscriptionForm(prefersReducedMotion);
+    initJournalArticles();
 });
 
 function initBurgerMenu() {
@@ -190,4 +191,72 @@ function initInscriptionForm(prefersReducedMotion) {
     trigger.addEventListener('click', () => {
         revealForm();
     });
+}
+
+async function initJournalArticles() {
+    const container = document.getElementById('journal-articles-grid');
+    if (!container) return;
+
+    try {
+        const res = await fetch('articles/articles.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const articles = await res.json();
+        if (!Array.isArray(articles) || !articles.length) return;
+
+        container.innerHTML = '';
+
+        articles.forEach((art) => {
+            const card = document.createElement('article');
+            card.className = 'card card-news';
+
+            const mediaDiv = document.createElement('div');
+            mediaDiv.className = 'card-media';
+            mediaDiv.setAttribute('role', 'img');
+            mediaDiv.setAttribute('aria-label', `Illustration de l'article ${art.title || ''}`);
+
+            if (art.image) {
+                const img = document.createElement('img');
+                img.src = art.image;
+                img.alt = art.title || '';
+                mediaDiv.appendChild(img);
+            } else {
+                mediaDiv.textContent = art.badge || art.title || 'Article';
+            }
+
+            const bodyDiv = document.createElement('div');
+            bodyDiv.className = 'card-body';
+
+            if (art.dateLabel || art.date) {
+                const timeEl = document.createElement('time');
+                timeEl.className = 'meta-date';
+                if (art.date) timeEl.dateTime = art.date;
+                timeEl.textContent = art.dateLabel || art.date;
+                bodyDiv.appendChild(timeEl);
+            }
+
+            const h2 = document.createElement('h2');
+            h2.textContent = art.title || 'Article';
+            bodyDiv.appendChild(h2);
+
+            if (art.excerpt) {
+                const p = document.createElement('p');
+                p.textContent = art.excerpt;
+                bodyDiv.appendChild(p);
+            }
+
+            const link = document.createElement('a');
+            link.href = art.url || `articles/${art.slug}.html`;
+            link.className = 'btn btn-pink btn-full';
+            link.textContent = "Lire l'article";
+            bodyDiv.appendChild(link);
+
+            card.appendChild(mediaDiv);
+            card.appendChild(bodyDiv);
+            container.appendChild(card);
+        });
+
+        container.querySelectorAll('.reveal').forEach((el) => el.classList.add('active'));
+    } catch (_) {
+        // Garde la carte statique de secours en cas d'erreur ou d'ouverture locale hors serveur
+    }
 }
