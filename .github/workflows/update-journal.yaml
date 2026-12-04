@@ -1,1 +1,115 @@
+name: Mettre à jour le journal
 
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'articles/*.html'
+
+permissions:
+  contents: write
+
+jobs:
+  build-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Générer articles/articles.json
+        run: |
+          python3 - <<'EOF'
+          import glob
+          import html
+          import json
+          import os
+          import re
+          from datetime import datetime
+
+          MOIS_FR = {
+              "01": "janvier", "02": "février", "03": "mars", "04": "avril",
+              "05": "mai", "06": "juin", "07": "juillet", "08": "août",
+              "09": "septembre", "10": "octobre", "11": "novembre", "12": "décembre"
+          }
+
+          def formater_date_fr(iso_date):
+              m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", iso_date.strip())
+              if not m:
+                  return iso_date
+              annee, mois, jour = m.groups()
+              return f"{int(jour)} {MOIS_FR.get(mois, mois)} {annee}"
+
+          def extraire_meta(content, name):
+              pat = rf'<meta\s+name=["\']{re.escape(name)}["\']\s+content=["\']([^"\']*)["\']'
+              m = re.search(pat, content, flags=re.IGNORECASE)
+              return html.unescape(m.group(1)).strip() if m else ""
+
+          def extraire_titre(content, slug):
+              m = re.search(r"<h1[^>]*>(.*?)</h1>", content, flags=re.IGNORECASE | re.DOTALL)
+              if m:
+                  texte = re.sub(r"<[^>]+>", "", m.group(1))
+                  return html.unescape(texte).strip()
+              t = re.search(r"<title>(.*?)</title>", content, flags=re.IGNORECASE | re.DOTALL)
+              if t:
+                  brut = html.unescape(t.group(1)).split("|")[0].strip()
+                  return brut
+              return slug.replace("-", " ").capitalize()
+
+          def extraire_date(content):
+              m = re.search(r"<time[^>]*datetime=[\"']([^\"']+)[\"'][^>]*>(.*?)</time>", content, flags=re.IGNORECASE | re.DOTALL)
+              if m:
+                  iso = m.group(1).strip()
+                  label = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+                  return iso, html.unescape(label) if label else formater_date_fr(iso)
+              return "", ""
+
+          def extraire_image(content):
+              m = re.search(r'<img[^>]*class=["\'][^"\']*article-hero-img[^"\']*["\'][^>]*src=["\']([^"\']+)["\']', content, flags=re.IGNORECASE)
+              if not m:
+                  m = re.search(r"<main[^>]*>.*?<img[^>]*src=[\"']([^\"']+)[\"']", content, flags=re.IGNORECASE | re.DOTALL)
+              if not m:
+                  return ""
+              src = m.group(1).strip()
+              if src.startswith("../"):
+                  src = src[3:]
+              return src
+
+          articles = []
+          for path in glob.glob("articles/*.html"):
+              slug = os.path.splitext(os.path.basename(path))[0]
+              with open(path, "r", encoding="utf-8") as f:
+                  raw = f.read()
+
+              title = extraire_titre(raw, slug)
+              date_iso, date_label = extraire_date(raw)
+              excerpt = extraire_meta(raw, "description")
+              image = extraire_image(raw)
+
+              articles.append({
+                  "slug": slug,
+                  "title": title,
+                  "date": date_iso,
+                  "dateLabel": date_label,
+                  "excerpt": excerpt,
+                  "image": image,
+                  "url": f"articles/{slug}.html"
+              })
+
+          articles.sort(key=lambda x: x.get("date") or "", reverse=True)
+
+          os.makedirs("articles", exist_ok=True)
+          with open("articles/articles.json", "w", encoding="utf-8") as f:
+              json.dump(articles, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          EOF
+
+      - name: Commit et push si articles.json a changé
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articles/articles.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: mise à jour automatique de articles/articles.json"
+            git push
+          fi
